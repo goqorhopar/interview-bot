@@ -1,0 +1,18 @@
+# Автоматизация найма: отклики hh.ru → анкета → ролевой звонок с ИИ → запись на интервью.
+# Запуск: docker compose up -d --build
+# Секреты — в .env рядом с этим файлом (права 600). База — ./data/hire.db, ключ Google — ./data/google-sa.json.
+services:
+  hire:
+    build: .
+    container_name: hire
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: "Europe/Moscow"
+      DB_PATH: "/data/hire.db"
+      GOOGLE_SA_JSON: "/data/google-sa.json"
+    volumes:
+      - ./data:/data
+    ports:
+      - "127.0.0.1:8000:8000"   # наружу — через ваш обратный прокси (Caddy/Nginx/Traefik) по пути /hire/
+    mem_limit: 256m
